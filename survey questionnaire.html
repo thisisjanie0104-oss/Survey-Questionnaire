@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Survey — AI & YouTube in Programming</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14; --surface: #151820; --surface2: #1c2030; --border: #252a3a;
+  --accent: #4f8ef7; --accent2: #7c5ff5; --accent3: #3ecf8e;
+  --text: #e8eaf2; --muted: #7a809a; --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+body::before { content:''; position:fixed; top:-200px; left:-200px; width:700px; height:700px; background:radial-gradient(circle,rgba(79,142,247,.07) 0%,transparent 65%); pointer-events:none; z-index:0; }
+body::after { content:''; position:fixed; bottom:-200px; right:-200px; width:600px; height:600px; background:radial-gradient(circle,rgba(124,95,245,.07) 0%,transparent 65%); pointer-events:none; z-index:0; }
+
+/* ── NAV ── */
+.topbar { position:sticky; top:0; z-index:200; background:rgba(13,15,20,.92); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.topbar .logo { font-family:'Syne',sans-serif; font-weight:800; font-size:15px; background:linear-gradient(135deg,#fff,#7c9fd4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.topbar-actions { display:flex; gap:10px; align-items:center; }
+.nav-btn { background:var(--surface2); border:1px solid var(--border); color:var(--muted); font-family:'Syne',sans-serif; font-size:12px; font-weight:700; padding:7px 16px; border-radius:100px; cursor:pointer; transition:all .18s; letter-spacing:.3px; }
+.nav-btn:hover, .nav-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,.08); }
+.progress-track { width:140px; height:4px; background:var(--border); border-radius:10px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); width:0%; transition:width .4s; }
+
+/* ── PAGES ── */
+.page { display:none; } .page.active { display:block; }
+
+/* ── SURVEY PAGE ── */
+.wrapper { position:relative; z-index:1; max-width:820px; margin:0 auto; padding:40px 24px 80px; }
+.hero { text-align:center; margin-bottom:44px; animation:fadeUp .6s ease both; }
+.badge { display:inline-block; background:linear-gradient(135deg,rgba(79,142,247,.15),rgba(124,95,245,.15)); border:1px solid rgba(79,142,247,.3); color:var(--accent); font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:6px 16px; border-radius:100px; margin-bottom:20px; }
+.hero h1 { font-family:'Syne',sans-serif; font-size:clamp(24px,5vw,40px); font-weight:800; line-height:1.2; margin-bottom:10px; background:linear-gradient(135deg,#fff 30%,#7c9fd4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.hero h2 { font-size:clamp(13px,2vw,15px); color:var(--muted); margin-bottom:22px; }
+.hero .intro { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px 26px; font-size:13.5px; line-height:1.75; color:#b0b7cc; text-align:left; }
+.section-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; margin-bottom:28px; overflow:hidden; animation:fadeUp .5s ease both; }
+.section-header { padding:20px 26px 16px; border-bottom:1px solid var(--border); display:flex; align-items:flex-start; gap:14px; }
+.section-num { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:13px; font-weight:800; color:#fff; flex-shrink:0; margin-top:2px; }
+.section-info h3 { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; margin-bottom:4px; }
+.section-info p { font-size:13px; color:var(--muted); line-height:1.6; }
+.scale-legend { display:flex; gap:6px; padding:12px 26px; background:var(--surface2); border-bottom:1px solid var(--border); flex-wrap:wrap; }
+.scale-item { display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--muted); }
+.scale-dot { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:10px; font-weight:800; color:#fff; }
+.subsection { padding:18px 26px 4px; }
+.subsection-title { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.subsection-title::after { content:''; flex:1; height:1px; background:var(--border); }
+.question-row { display:grid; grid-template-columns:1fr auto; gap:14px; align-items:center; padding:12px 0; border-bottom:1px solid rgba(37,42,58,.6); }
+.question-row:last-child { border-bottom:none; }
+.q-text { font-size:13px; line-height:1.65; color:#c5cce0; }
+.q-num { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; color:var(--muted); margin-right:6px; }
+.rating-group { display:flex; gap:5px; flex-shrink:0; }
+.rating-btn { width:32px; height:32px; border-radius:7px; border:1.5px solid var(--border); background:transparent; color:var(--muted); font-family:'Syne',sans-serif; font-size:11px; font-weight:700; cursor:pointer; transition:all .18s; outline:none; }
+.rating-btn:hover { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,.08); transform:translateY(-1px); }
+.rating-btn.selected { border-color:transparent; color:#fff; transform:translateY(-1px); box-shadow:0 4px 12px rgba(79,142,247,.28); }
+.rating-btn.selected[data-v="1"] { background:#4a5060; }
+.rating-btn.selected[data-v="2"] { background:#5a6070; }
+.rating-btn.selected[data-v="3"] { background:linear-gradient(135deg,#4f8ef7,#7c5ff5); }
+.rating-btn.selected[data-v="4"] { background:linear-gradient(135deg,#3ecf8e,#4f8ef7); }
+.rating-btn.selected[data-v="5"] { background:linear-gradient(135deg,#3ecf8e,#00c47e); }
+.demo-fields { padding:22px 26px; display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.field-group { display:flex; flex-direction:column; gap:5px; }
+.field-group label { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+.field-group input[type="text"] { background:var(--surface2); border:1.5px solid var(--border); border-radius:9px; padding:10px 13px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; outline:none; transition:border-color .2s; }
+.field-group input[type="text"]:focus { border-color:var(--accent); }
+.radio-group { display:flex; gap:10px; flex-wrap:wrap; padding:4px 0; }
+.radio-label { display:flex; align-items:center; gap:8px; background:var(--surface2); border:1.5px solid var(--border); border-radius:9px; padding:9px 15px; font-size:13px; color:#b0b7cc; cursor:pointer; transition:all .18s; }
+.radio-label:hover { border-color:var(--accent); color:var(--text); }
+.radio-label.checked { border-color:var(--accent); background:rgba(79,142,247,.1); color:var(--text); }
+.radio-check { width:15px; height:15px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; transition:all .2s; flex-shrink:0; }
+.radio-label.checked .radio-check { border-color:var(--accent); background:var(--accent); }
+.radio-label.checked .radio-check::after { content:''; width:5px; height:5px; border-radius:50%; background:#fff; }
+.demo-year { grid-column:1/-1; }
+.submit-area { text-align:center; margin-top:36px; }
+.submit-btn { display:inline-flex; align-items:center; gap:9px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-family:'Syne',sans-serif; font-size:14px; font-weight:700; padding:15px 40px; border:none; border-radius:100px; cursor:pointer; transition:all .2s; box-shadow:0 4px 28px rgba(79,142,247,.3); }
+.submit-btn:hover { transform:translateY(-2px); box-shadow:0 8px 36px rgba(79,142,247,.45); }
+.submit-note { font-size:12px; color:var(--muted); margin-top:10px; }
+.question-row.unanswered .q-text { color:#f76b6b88; }
+.question-row.unanswered .rating-btn { border-color:rgba(247,107,107,.4); }
+
+/* ── THANK YOU ── */
+.thank-you { text-align:center; padding:80px 24px; animation:fadeUp .5s ease both; max-width:500px; margin:0 auto; }
+.check-circle { width:76px; height:76px; border-radius:50%; background:linear-gradient(135deg,var(--accent3),var(--accent)); display:flex; align-items:center; justify-content:center; margin:0 auto 24px; font-size:32px; box-shadow:0 8px 36px rgba(62,207,142,.3); }
+.thank-you h2 { font-family:'Syne',sans-serif; font-size:30px; font-weight:800; margin-bottom:10px; }
+.thank-you p { font-size:14px; color:var(--muted); line-height:1.75; }
+.thank-you .researcher { display:inline-block; margin-top:24px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 24px; font-style:italic; color:#8a9bbf; font-size:13px; }
+
+/* ── LOGIN PAGE ── */
+.login-wrap { max-width:400px; margin:0 auto; padding:80px 24px; position:relative; z-index:1; }
+.login-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:36px 32px; text-align:center; }
+.login-icon { width:60px; height:60px; border-radius:14px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:26px; }
+.login-card h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; margin-bottom:6px; }
+.login-card p { font-size:13px; color:var(--muted); margin-bottom:26px; }
+.login-field { display:flex; flex-direction:column; gap:6px; text-align:left; margin-bottom:14px; }
+.login-field label { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+.login-field input { background:var(--surface2); border:1.5px solid var(--border); border-radius:9px; padding:11px 14px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; outline:none; transition:border-color .2s; width:100%; }
+.login-field input:focus { border-color:var(--accent); }
+.login-btn { width:100%; margin-top:6px; padding:13px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-family:'Syne',sans-serif; font-size:14px; font-weight:700; border:none; border-radius:10px; cursor:pointer; transition:all .2s; }
+.login-btn:hover { opacity:.9; transform:translateY(-1px); }
+.login-error { color:#f76b6b; font-size:13px; margin-top:10px; display:none; }
+
+/* ── DASHBOARD ── */
+.dash-wrap { max-width:1000px; margin:0 auto; padding:36px 24px 80px; position:relative; z-index:1; }
+.dash-header { margin-bottom:32px; }
+.dash-header h1 { font-family:'Syne',sans-serif; font-size:clamp(22px,4vw,32px); font-weight:800; background:linear-gradient(135deg,#fff,#7c9fd4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.dash-header p { color:var(--muted); font-size:14px; margin-top:4px; }
+.stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:32px; }
+.stat-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; }
+.stat-card .stat-label { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.stat-card .stat-value { font-family:'Syne',sans-serif; font-size:32px; font-weight:800; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.stat-card .stat-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+.dash-section { background:var(--surface); border:1px solid var(--border); border-radius:16px; margin-bottom:24px; overflow:hidden; }
+.dash-section-header { padding:18px 24px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.dash-section-header h3 { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; }
+.mean-badge { font-family:'Syne',sans-serif; font-size:12px; font-weight:700; padding:5px 12px; border-radius:100px; }
+.mean-vl { background:rgba(74,80,96,.3); color:#9aa0b0; }
+.mean-l  { background:rgba(90,96,112,.3); color:#a0a8c0; }
+.mean-m  { background:rgba(79,142,247,.15); color:var(--accent); }
+.mean-h  { background:rgba(62,207,142,.15); color:var(--accent3); }
+.mean-vh { background:rgba(0,196,126,.2); color:#00c47e; }
+.item-bars { padding:16px 24px; }
+.item-bar-row { display:grid; grid-template-columns:28px 1fr 80px 52px; gap:10px; align-items:center; margin-bottom:10px; }
+.item-bar-row:last-child { margin-bottom:0; }
+.item-bar-num { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; color:var(--muted); text-align:right; }
+.item-bar-track { height:8px; background:var(--border); border-radius:10px; overflow:hidden; }
+.item-bar-fill { height:100%; border-radius:10px; transition:width .6s ease; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+.item-bar-label { font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.item-bar-mean { font-family:'Syne',sans-serif; font-size:12px; font-weight:700; color:var(--text); text-align:right; }
+.interpretation-box { margin:0 24px 20px; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+.interpretation-box .interp-title { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--accent2); margin-bottom:8px; }
+.interpretation-box p { font-size:13px; line-height:1.75; color:#b0b7cc; }
+.dist-row { display:flex; gap:6px; padding:0 24px 18px; }
+.dist-bar { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.dist-bar-inner { width:100%; border-radius:6px 6px 0 0; min-height:4px; transition:height .6s ease; }
+.dist-bar-label { font-family:'Syne',sans-serif; font-size:10px; font-weight:700; color:var(--muted); }
+.dist-bar-count { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; color:var(--text); }
+.dist-bar-wrap { width:100%; display:flex; align-items:flex-end; height:60px; }
+.no-data { text-align:center; padding:60px 24px; color:var(--muted); font-size:14px; }
+.respondent-table { width:100%; border-collapse:collapse; font-size:13px; }
+.respondent-table th { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); padding:10px 14px; border-bottom:1px solid var(--border); text-align:left; }
+.respondent-table td { padding:10px 14px; border-bottom:1px solid rgba(37,42,58,.5); color:#c5cce0; }
+.respondent-table tr:last-child td { border-bottom:none; }
+.respondent-table tr:hover td { background:rgba(255,255,255,.01); }
+.tab-row { display:flex; gap:2px; padding:12px 24px 0; border-bottom:1px solid var(--border); }
+.tab-btn { font-family:'Syne',sans-serif; font-size:12px; font-weight:700; padding:8px 16px; border:none; background:transparent; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; transition:all .18s; letter-spacing:.3px; }
+.tab-btn:hover { color:var(--text); }
+.tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+.tab-content { display:none; } .tab-content.active { display:block; }
+.overall-interp { margin:24px; background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(124,95,245,.08)); border:1px solid rgba(79,142,247,.2); border-radius:14px; padding:22px; }
+.overall-interp h4 { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:var(--accent); margin-bottom:10px; }
+.overall-interp p { font-size:13.5px; line-height:1.8; color:#c0c8e0; }
+.generating { color:var(--muted); font-style:italic; font-size:13px; }
+.spinner { display:inline-block; width:14px; height:14px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; margin-right:6px; vertical-align:middle; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.refresh-btn { font-family:'Syne',sans-serif; font-size:12px; font-weight:700; padding:7px 14px; border:1px solid var(--border); background:transparent; color:var(--muted); border-radius:100px; cursor:pointer; transition:all .18s; }
+.refresh-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@media(max-width:600px){
+  .demo-fields{grid-template-columns:1fr} .demo-year{grid-column:auto}
+  .question-row{grid-template-columns:1fr} .rating-group{justify-content:center}
+  .item-bar-row{grid-template-columns:22px 1fr 48px}
+  .item-bar-label{display:none}
+  .stat-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span class="logo">AI & YouTube Survey</span>
+  <div class="topbar-actions">
+    <div class="progress-track" id="topProgress" style="display:none"><div class="progress-fill" id="progressFill"></div></div>
+    <button class="nav-btn active" id="btnSurvey" onclick="showPage('survey')">Survey</button>
+    <button class="nav-btn" id="btnDash" onclick="goToDashboard()">📊 Dashboard</button>
+  </div>
+</div>
+
+<!-- ═══ SURVEY PAGE ═══ -->
+<div class="page active" id="pageSurvey">
+  <div class="wrapper" id="surveyForm">
+    <div class="hero">
+      <div class="badge">Research Survey</div>
+      <h1>AI & YouTube in Programming</h1>
+      <h2>Utilization of AI and YouTube Tutorials in Relation to Programming Competence of Students</h2>
+      <div class="intro">You are cordially invited to participate in this research study. This questionnaire aims to assess the extent to which computer engineering students utilize YouTube tutorials and Artificial Intelligence (AI) tools, and how these relate to their programming competence. Your responses will be treated with utmost confidentiality and will be used solely for academic purposes. There are no right or wrong answers; please answer each item honestly based on your actual experience.</div>
+    </div>
+
+    <!-- PART I -->
+    <div class="section-card">
+      <div class="section-header"><div class="section-num">I</div><div class="section-info"><h3>Demographic Profile</h3><p><em>Please fill in the following information.</em></p></div></div>
+      <div class="demo-fields">
+        <div class="field-group"><label>Name (Optional)</label><input type="text" id="nameField" placeholder="Your name..."></div>
+        <div class="field-group"><label>Date</label><input type="text" id="dateField"></div>
+        <div class="field-group demo-year"><label>Year Level</label>
+          <div class="radio-group" id="yearGroup">
+            <label class="radio-label" onclick="selectRadio(this,'yearGroup')"><input type="radio" name="year" value="2nd"><span class="radio-check"></span>Second Year (BSCpE 2)</label>
+            <label class="radio-label" onclick="selectRadio(this,'yearGroup')"><input type="radio" name="year" value="3rd"><span class="radio-check"></span>Third Year (BSCpE 3)</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PART II -->
+    <div class="section-card">
+      <div class="section-header"><div class="section-num">II</div><div class="section-info"><h3>YouTube Tutorial Utilization</h3><p><em>1 = Never · 2 = Rarely · 3 = Sometimes · 4 = Often · 5 = Very Often</em></p></div></div>
+      <div class="scale-legend">
+        <div class="scale-item"><div class="scale-dot" style="background:#4a5060">1</div>Never</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:#5a6070">2</div>Rarely</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:linear-gradient(135deg,#4f8ef7,#7c5ff5)">3</div>Sometimes</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:linear-gradient(135deg,#3ecf8e,#4f8ef7)">4</div>Often</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:linear-gradient(135deg,#3ecf8e,#00c47e)">5</div>Very Often</div>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">A. Frequency of Use</div><div id="yt-a"></div>
+        <div class="subsection-title" style="margin-top:18px">B. Types of Resources Accessed</div><div id="yt-b"></div>
+        <div class="subsection-title" style="margin-top:18px">C. Purposes of Use</div><div id="yt-c"></div>
+      </div>
+    </div>
+
+    <!-- PART III -->
+    <div class="section-card">
+      <div class="section-header"><div class="section-num">III</div><div class="section-info"><h3>AI Tool Utilization</h3><p><em>Rate your use of AI tools (e.g., ChatGPT, GitHub Copilot, Gemini) — 1 = Never · 5 = Very Often</em></p></div></div>
+      <div class="scale-legend">
+        <div class="scale-item"><div class="scale-dot" style="background:#4a5060">1</div>Never</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:#5a6070">2</div>Rarely</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:linear-gradient(135deg,#4f8ef7,#7c5ff5)">3</div>Sometimes</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:linear-gradient(135deg,#3ecf8e,#4f8ef7)">4</div>Often</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:linear-gradient(135deg,#3ecf8e,#00c47e)">5</div>Very Often</div>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">A. Frequency of Use</div><div id="ai-a"></div>
+        <div class="subsection-title" style="margin-top:18px">B. Types of AI Tools Used</div><div id="ai-b"></div>
+        <div class="subsection-title" style="margin-top:18px">C. Purposes of Use</div><div id="ai-c"></div>
+      </div>
+    </div>
+
+    <!-- PART IV -->
+    <div class="section-card">
+      <div class="section-header"><div class="section-num">IV</div><div class="section-info"><h3>Programming Competence</h3><p><em>1 = Very Low · 2 = Low · 3 = Average · 4 = High · 5 = Very High</em></p></div></div>
+      <div class="scale-legend">
+        <div class="scale-item"><div class="scale-dot" style="background:#4a5060">1</div>Very Low</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:#5a6070">2</div>Low</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:linear-gradient(135deg,#4f8ef7,#7c5ff5)">3</div>Average</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:linear-gradient(135deg,#3ecf8e,#4f8ef7)">4</div>High</div>
+        <div class="scale-item" style="margin-left:8px"><div class="scale-dot" style="background:linear-gradient(135deg,#3ecf8e,#00c47e)">5</div>Very High</div>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">A. Analytical Thinking</div><div id="pc-a"></div>
+        <div class="subsection-title" style="margin-top:18px">B. Logical Reasoning</div><div id="pc-b"></div>
+        <div class="subsection-title" style="margin-top:18px">C. Code Writing Proficiency</div><div id="pc-c"></div>
+        <div class="subsection-title" style="margin-top:18px">D. Debugging Skills</div><div id="pc-d"></div>
+        <div class="subsection-title" style="margin-top:18px">E. Project Development</div><div id="pc-e"></div>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button class="submit-btn" onclick="submitForm()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Submit Responses
+      </button>
+      <p class="submit-note">Your answers are confidential and used solely for academic research.</p>
+    </div>
+  </div>
+
+  <!-- Thank you -->
+  <div class="thank-you" id="thankYou" style="display:none">
+    <div class="check-circle">✓</div>
+    <h2>Thank you!</h2>
+    <p>Your responses have been recorded and will contribute meaningfully to this research.</p>
+    <div class="researcher">— The Researcher, Janilyn B. San Gaspar</div>
+  </div>
+</div>
+
+<!-- ═══ LOGIN PAGE ═══ -->
+<div class="page" id="pageLogin">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-icon">🔐</div>
+      <h2>Researcher Access</h2>
+      <p>Enter your credentials to view survey results and analysis.</p>
+      <div class="login-field"><label>Username</label><input type="text" id="loginUser" placeholder="Username" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="login-field"><label>Password</label><input type="password" id="loginPass" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="login-btn" onclick="doLogin()">Access Dashboard</button>
+      <p class="login-error" id="loginError">❌ Incorrect username or password.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD PAGE ═══ -->
+<div class="page" id="pageDash">
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <h1>Research Dashboard</h1>
+      <p>Survey: Utilization of AI & YouTube Tutorials — Programming Competence</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-grid" id="statGrid"></div>
+
+    <!-- Tabs -->
+    <div class="dash-section">
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchTab('tabYT',this)">YouTube Utilization</button>
+        <button class="tab-btn" onclick="switchTab('tabAI',this)">AI Tool Utilization</button>
+        <button class="tab-btn" onclick="switchTab('tabPC',this)">Programming Competence</button>
+        <button class="tab-btn" onclick="switchTab('tabOverall',this)">📝 Overall Analysis</button>
+        <button class="tab-btn" onclick="switchTab('tabRespondents',this)">Respondents</button>
+      </div>
+
+      <div class="tab-content active" id="tabYT"></div>
+      <div class="tab-content" id="tabAI"></div>
+      <div class="tab-content" id="tabPC"></div>
+      <div class="tab-content" id="tabOverall"></div>
+      <div class="tab-content" id="tabRespondents"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// CREDENTIALS (change these!)
+// ══════════════════════════════════════════
+const CREDENTIALS = [
+  { user: 'researcher', pass: 'janilyn2025' },
+  { user: 'professor',  pass: 'prof2025'    },
+  { user: '@janie',     pass: 'janie.0104'  },
+  { user: '@jona',      pass: 'jona'        }
+];
+
+// ══════════════════════════════════════════
+// QUESTION DATA
+// ══════════════════════════════════════════
+const SECTIONS = {
+  'yt-a': { label:'A. Frequency of Use', part:'II', questions:[
+    "I watch YouTube tutorials related to programming on a regular basis.",
+    "I use YouTube to review programming topics covered in class.",
+    "I access YouTube tutorials when preparing for quizzes or examinations.",
+    "I spend at least one hour per week watching programming-related YouTube videos.",
+    "I watch YouTube programming tutorials outside of school hours."
+  ]},
+  'yt-b': { label:'B. Types of Resources Accessed', part:'II', questions:[
+    "I watch tutorial videos on specific programming languages (e.g., Python, C++, Java).",
+    "I view videos that explain programming concepts and theories.",
+    "I watch step-by-step coding walkthroughs or project-building tutorials.",
+    "I access videos that demonstrate debugging techniques and error-fixing strategies.",
+    "I watch YouTube lectures or course series from universities or professional instructors."
+  ]},
+  'yt-c': { label:'C. Purposes of Use', part:'II', questions:[
+    "I use YouTube tutorials to understand programming concepts that I find difficult.",
+    "I use YouTube to help me complete programming assignments and projects.",
+    "I use YouTube tutorials to learn new programming languages or tools on my own.",
+    "I use YouTube videos to check or verify my understanding of programming topics.",
+    "I use YouTube tutorials to prepare for practical exams or coding challenges."
+  ]},
+  'ai-a': { label:'A. Frequency of Use', part:'III', questions:[
+    "I use AI tools (e.g., ChatGPT, GitHub Copilot) regularly for programming-related tasks.",
+    "I use AI tools multiple times a week to assist with programming activities.",
+    "I consult AI tools whenever I encounter difficulties in my programming coursework.",
+    "I use AI tools when I am working on programming assignments outside of class.",
+    "My usage of AI tools for programming has increased over the past semester."
+  ]},
+  'ai-b': { label:'B. Types of AI Tools Used', part:'III', questions:[
+    "I use AI chatbots (e.g., ChatGPT, Gemini) to get explanations of programming concepts.",
+    "I use AI code generators (e.g., GitHub Copilot, Tabnine) to assist in writing code.",
+    "I use AI-powered debugging tools to help identify and fix errors in my code.",
+    "I use AI tools to generate or suggest algorithms for solving programming problems.",
+    "I use AI writing or documentation tools to help explain or document my code."
+  ]},
+  'ai-c': { label:'C. Purposes of Use', part:'III', questions:[
+    "I use AI tools to help me understand programming concepts I find difficult.",
+    "I use AI tools to generate code samples that I study and learn from.",
+    "I use AI tools to debug and fix errors in my programming work.",
+    "I use AI tools to get feedback on the quality and efficiency of my code.",
+    "I use AI tools to assist me in completing programming projects more efficiently."
+  ]},
+  'pc-a': { label:'A. Analytical Thinking', part:'IV', questions:[
+    "I can break down complex programming problems into smaller, manageable parts.",
+    "I can identify patterns in data or code that help me arrive at solutions.",
+    "I can analyze a programming problem and determine the most logical approach before writing code.",
+    "I can evaluate different solutions to a programming problem and choose the most effective one.",
+    "I can apply analytical thinking to understand and trace the flow of an existing program."
+  ]},
+  'pc-b': { label:'B. Logical Reasoning', part:'IV', questions:[
+    "I can design logical step-by-step algorithms to solve programming problems.",
+    "I can construct correct conditional statements and loops in my programs.",
+    "I can trace through code logic and predict the output without running the program.",
+    "I can apply logical reasoning to ensure my code handles different input scenarios correctly.",
+    "I can identify logical errors in a program and correct them systematically."
+  ]},
+  'pc-c': { label:'C. Code Writing Proficiency', part:'IV', questions:[
+    "I can write syntactically correct code in at least one programming language.",
+    "I can write well-structured and organized code that is easy to read and understand.",
+    "I can write efficient code that minimizes unnecessary repetition or complexity.",
+    "I can apply proper naming conventions and coding standards when writing programs.",
+    "I can write code that successfully solves a given programming problem from scratch."
+  ]},
+  'pc-d': { label:'D. Debugging Skills', part:'IV', questions:[
+    "I can identify and locate errors (syntax, logical, or runtime) in my programs.",
+    "I can use debugging tools or techniques to systematically find the source of an error.",
+    "I can fix identified errors and verify that the corrected code works properly.",
+    "I can differentiate between types of errors (e.g., syntax vs. logical) and address them appropriately.",
+    "I can debug programs written by others and explain the errors I find."
+  ]},
+  'pc-e': { label:'E. Project Development', part:'IV', questions:[
+    "I can plan and design a programming project before beginning to write code.",
+    "I can implement a complete working program that meets a defined set of requirements.",
+    "I can manage and organize files, modules, and resources needed for a programming project.",
+    "I can test and evaluate my programming projects to ensure they function as intended.",
+    "I can present and explain a completed programming project to others clearly and confidently."
+  ]}
+};
+
+const PART_GROUPS = {
+  'YouTube Utilization': ['yt-a','yt-b','yt-c'],
+  'AI Tool Utilization': ['ai-a','ai-b','ai-c'],
+  'Programming Competence': ['pc-a','pc-b','pc-c','pc-d','pc-e']
+};
+
+const YT_SCALE  = ['Never','Rarely','Sometimes','Often','Very Often'];
+const AI_SCALE  = ['Never','Rarely','Sometimes','Often','Very Often'];
+const PC_SCALE  = ['Very Low','Low','Average','High','Very High'];
+
+// ══════════════════════════════════════════
+// STORAGE HELPERS
+// ══════════════════════════════════════════
+const STORAGE_KEY = 'survey_responses_v2';
+
+async function loadResponses() {
+  try {
+    const r = await window.storage.get(STORAGE_KEY, true);
+    return r ? JSON.parse(r.value) : [];
+  } catch(e) { return []; }
+}
+
+async function saveResponse(entry) {
+  try {
+    const existing = await loadResponses();
+    existing.push(entry);
+    await window.storage.set(STORAGE_KEY, JSON.stringify(existing), true);
+  } catch(e) { console.error('Storage error',e); }
+}
+
+// ══════════════════════════════════════════
+// RENDER SURVEY QUESTIONS
+// ══════════════════════════════════════════
+const OFFSETS = {
+  'yt-a':1,'yt-b':6,'yt-c':11,
+  'ai-a':1,'ai-b':6,'ai-c':11,
+  'pc-a':1,'pc-b':6,'pc-c':11,'pc-d':16,'pc-e':21
+};
+
+function renderSurvey() {
+  Object.entries(SECTIONS).forEach(([id, sec]) => {
+    const container = document.getElementById(id);
+    if (!container) return;
+    const offset = OFFSETS[id] || 1;
+    sec.questions.forEach((q, i) => {
+      const num = offset + i;
+      const row = document.createElement('div');
+      row.className = 'question-row';
+      row.dataset.qid = `${id}-${i}`;
+      row.innerHTML = `
+        <div class="q-text"><span class="q-num">${num}.</span>${q}</div>
+        <div class="rating-group">
+          ${[1,2,3,4,5].map(v=>`<button class="rating-btn" data-v="${v}" onclick="selectRating(this,'${id}-${i}')" title="${v}">${v}</button>`).join('')}
+        </div>`;
+      container.appendChild(row);
+    });
+  });
+  document.getElementById('topProgress').style.display = 'block';
+  const d = new Date();
+  document.getElementById('dateField').value = d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+}
+
+function selectRating(btn, qid) {
+  btn.closest('.rating-group').querySelectorAll('.rating-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  btn.closest('.question-row').classList.remove('unanswered');
+  updateProgress();
+}
+
+function selectRadio(label, groupId) {
+  document.querySelectorAll(`#${groupId} .radio-label`).forEach(l=>l.classList.remove('checked'));
+  label.classList.add('checked');
+}
+
+function updateProgress() {
+  const total = Object.values(SECTIONS).reduce((s,sec)=>s+sec.questions.length,0);
+  const answered = document.querySelectorAll('.rating-btn.selected').length;
+  const pct = Math.round((answered/total)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+}
+
+// ══════════════════════════════════════════
+// SUBMIT
+// ══════════════════════════════════════════
+async function submitForm() {
+  const allRows = document.querySelectorAll('.question-row');
+  let unanswered = 0;
+  allRows.forEach(row => {
+    if (!row.querySelector('.rating-btn.selected')) { row.classList.add('unanswered'); unanswered++; }
+    else row.classList.remove('unanswered');
+  });
+  if (unanswered > 0) {
+    document.querySelector('.question-row.unanswered').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+
+  const answers = {};
+  document.querySelectorAll('.rating-btn.selected').forEach(btn => {
+    answers[btn.closest('.question-row').dataset.qid] = parseInt(btn.dataset.v);
+  });
+
+  const yearChecked = document.querySelector('#yearGroup .radio-label.checked');
+  const entry = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    name: document.getElementById('nameField').value.trim() || 'Anonymous',
+    year: yearChecked ? yearChecked.querySelector('input').value : 'Not specified',
+    answers
+  };
+
+  await saveResponse(entry);
+
+  document.getElementById('surveyForm').style.display = 'none';
+  document.getElementById('thankYou').style.display = 'block';
+  document.getElementById('topProgress').style.display = 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════
+// PAGE NAVIGATION
+// ══════════════════════════════════════════
+let loggedIn = false;
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+name.charAt(0).toUpperCase()+name.slice(1)).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn'+name.charAt(0).toUpperCase()+name.slice(1)).classList.add('active');
+  document.getElementById('topProgress').style.display = name==='survey' ? 'block' : 'none';
+}
+
+function goToDashboard() {
+  if (loggedIn) { showPage('dash'); renderDashboard(); }
+  else showPage('login');
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const ok = CREDENTIALS.some(c=>c.user===u && c.pass===p);
+  if (ok) {
+    loggedIn = true;
+    document.getElementById('loginError').style.display='none';
+    showPage('dash');
+    renderDashboard();
+  } else {
+    document.getElementById('loginError').style.display='block';
+  }
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function getMeanLabel(m, scale) {
+  if (scale === 'PC') {
+    if (m >= 4.5) return ['Very High','mean-vh'];
+    if (m >= 3.5) return ['High','mean-h'];
+    if (m >= 2.5) return ['Average','mean-m'];
+    if (m >= 1.5) return ['Low','mean-l'];
+    return ['Very Low','mean-vl'];
+  } else {
+    if (m >= 4.5) return ['Very Often','mean-vh'];
+    if (m >= 3.5) return ['Often','mean-h'];
+    if (m >= 2.5) return ['Sometimes','mean-m'];
+    if (m >= 1.5) return ['Rarely','mean-l'];
+    return ['Never','mean-vl'];
+  }
+}
+
+function sectionMean(responses, sectionIds) {
+  if (!responses.length) return 0;
+  let total=0, count=0;
+  responses.forEach(r => {
+    sectionIds.forEach(sid => {
+      SECTIONS[sid].questions.forEach((_,i) => {
+        const v = r.answers[`${sid}-${i}`];
+        if (v) { total+=v; count++; }
+      });
+    });
+  });
+  return count ? (total/count) : 0;
+}
+
+function itemMeans(responses, sectionId) {
+  return SECTIONS[sectionId].questions.map((_,i) => {
+    const vals = responses.map(r=>r.answers[`${sectionId}-${i}`]).filter(Boolean);
+    return vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length) : 0;
+  });
+}
+
+function distribution(responses, sectionIds) {
+  const dist = [0,0,0,0,0];
+  responses.forEach(r => {
+    sectionIds.forEach(sid => {
+      SECTIONS[sid].questions.forEach((_,i) => {
+        const v = r.answers[`${sid}-${i}`];
+        if (v) dist[v-1]++;
+      });
+    });
+  });
+  return dist;
+}
+
+function renderStatGrid(responses) {
+  const n = responses.length;
+  const ytMean = sectionMean(responses,['yt-a','yt-b','yt-c']);
+  const aiMean = sectionMean(responses,['ai-a','ai-b','ai-c']);
+  const pcMean = sectionMean(responses,['pc-a','pc-b','pc-c','pc-d','pc-e']);
+  const yr2 = responses.filter(r=>r.year==='2nd').length;
+  const yr3 = responses.filter(r=>r.year==='3rd').length;
+  document.getElementById('statGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Respondents</div><div class="stat-value">${n}</div><div class="stat-sub">2nd yr: ${yr2} · 3rd yr: ${yr3}</div></div>
+    <div class="stat-card"><div class="stat-label">YouTube Utilization</div><div class="stat-value">${n?ytMean.toFixed(2):'—'}</div><div class="stat-sub">${n?getMeanLabel(ytMean,'YT')[0]:'No data yet'}</div></div>
+    <div class="stat-card"><div class="stat-label">AI Tool Utilization</div><div class="stat-value">${n?aiMean.toFixed(2):'—'}</div><div class="stat-sub">${n?getMeanLabel(aiMean,'AI')[0]:'No data yet'}</div></div>
+    <div class="stat-card"><div class="stat-label">Programming Competence</div><div class="stat-value">${n?pcMean.toFixed(2):'—'}</div><div class="stat-sub">${n?getMeanLabel(pcMean,'PC')[0]:'No data yet'}</div></div>`;
+}
+
+function barColor(part) {
+  if (part==='II') return 'linear-gradient(90deg,#4f8ef7,#7c5ff5)';
+  if (part==='III') return 'linear-gradient(90deg,#7c5ff5,#f76b6b)';
+  return 'linear-gradient(90deg,#3ecf8e,#4f8ef7)';
+}
+
+function renderSectionBars(responses, sectionIds, containerId, scaleType) {
+  const container = document.getElementById(containerId);
+  if (!responses.length) { container.innerHTML='<div class="no-data">No responses yet.</div>'; return; }
+  let html = '';
+  const distVals = distribution(responses, sectionIds);
+  const maxDist = Math.max(...distVals,1);
+
+  // Per-subsection
+  sectionIds.forEach(sid => {
+    const sec = SECTIONS[sid];
+    const means = itemMeans(responses, sid);
+    const secMeanVal = means.reduce((a,b)=>a+b,0)/means.length;
+    const [lbl,cls] = getMeanLabel(secMeanVal, scaleType);
+    html += `<div class="dash-section-header" style="border-top:1px solid var(--border)">
+      <h3>${sec.label}</h3>
+      <span class="mean-badge ${cls}">Mean: ${secMeanVal.toFixed(2)} — ${lbl}</span>
+    </div>
+    <div class="item-bars">`;
+    means.forEach((m,i) => {
+      const short = sec.questions[i].length>60 ? sec.questions[i].slice(0,58)+'…' : sec.questions[i];
+      html += `<div class="item-bar-row">
+        <div class="item-bar-num">${(OFFSETS[sid]||1)+i}</div>
+        <div class="item-bar-track"><div class="item-bar-fill" style="width:${(m/5)*100}%;background:${barColor(sec.part)}"></div></div>
+        <div class="item-bar-label" title="${sec.questions[i]}">${short}</div>
+        <div class="item-bar-mean">${m.toFixed(2)}</div>
+      </div>`;
+    });
+    html += '</div>';
+    // Interpretation per subsection
+    html += `<div class="interpretation-box">
+      <div class="interp-title">📋 Interpretation</div>
+      <p>${generateSubsectionInterp(sid, secMeanVal, means, responses, scaleType)}</p>
+    </div>`;
+  });
+
+  // Distribution chart
+  const distLabels = scaleType==='PC' ? PC_SCALE : YT_SCALE;
+  const distColors = ['#4a5060','#5a6070','linear-gradient(135deg,#4f8ef7,#7c5ff5)','linear-gradient(135deg,#3ecf8e,#4f8ef7)','linear-gradient(135deg,#3ecf8e,#00c47e)'];
+  html += `<div class="dash-section-header" style="border-top:1px solid var(--border)"><h3>Response Distribution</h3></div>
+  <div class="dist-row">`;
+  distVals.forEach((cnt,i) => {
+    const h = Math.round((cnt/maxDist)*56)+4;
+    html += `<div class="dist-bar">
+      <div class="dist-bar-count">${cnt}</div>
+      <div class="dist-bar-wrap"><div class="dist-bar-inner" style="height:${h}px;background:${distColors[i]}"></div></div>
+      <div class="dist-bar-label">${i+1}</div>
+      <div class="dist-bar-label" style="font-size:9px;font-weight:400">${distLabels[i]}</div>
+    </div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function generateSubsectionInterp(sid, mean, means, responses, scaleType) {
+  const [lbl] = getMeanLabel(mean, scaleType);
+  const sec = SECTIONS[sid];
+  const n = responses.length;
+  const highItems = means.map((m,i)=>({m,i})).filter(x=>x.m>=3.5).map(x=>`item ${(OFFSETS[sid]||1)+x.i}`);
+  const lowItems  = means.map((m,i)=>({m,i})).filter(x=>x.m<2.5).map(x=>`item ${(OFFSETS[sid]||1)+x.i}`);
+  const scaleContext = scaleType==='PC' ? 'level of competence' : 'frequency of use';
+
+  let text = `Based on responses from ${n} student${n!==1?'s':''}, the overall weighted mean for <strong>${sec.label}</strong> is <strong>${mean.toFixed(2)}</strong>, which is verbally interpreted as <em>"${lbl}"</em> on the 5-point scale. `;
+
+  if (scaleType==='PC') {
+    if (mean>=4.0) text += `This indicates that students generally demonstrate a strong ${scaleContext} in this area. `;
+    else if (mean>=3.0) text += `This suggests that students have an average to moderate ${scaleContext} in this dimension. `;
+    else text += `This implies that students perceive their ${scaleContext} in this area as relatively limited. `;
+  } else {
+    if (mean>=4.0) text += `Students frequently engage with this type of resource in their programming studies. `;
+    else if (mean>=3.0) text += `Students utilize this resource moderately in their programming activities. `;
+    else text += `Students have limited engagement with this type of resource. `;
+  }
+
+  if (highItems.length) text += `Notably higher-rated items include ${highItems.slice(0,3).join(', ')}, indicating particular strength or engagement in those areas. `;
+  if (lowItems.length) text += `Lower-rated items include ${lowItems.slice(0,2).join(', ')}, which may suggest areas for improvement or lower engagement. `;
+
+  return text;
+}
+
+function renderRespondentsTab(responses) {
+  const el = document.getElementById('tabRespondents');
+  if (!responses.length) { el.innerHTML='<div class="no-data">No responses recorded yet.</div>'; return; }
+  let html = `<div style="padding:16px 24px 0"><table class="respondent-table"><thead><tr>
+    <th>#</th><th>Name</th><th>Year</th><th>Date Submitted</th><th>YT Mean</th><th>AI Mean</th><th>PC Mean</th>
+  </tr></thead><tbody>`;
+  responses.forEach((r,i) => {
+    const ytM = ['yt-a','yt-b','yt-c'].flatMap(sid=>SECTIONS[sid].questions.map((_,j)=>r.answers[`${sid}-${j}`]||0));
+    const aiM = ['ai-a','ai-b','ai-c'].flatMap(sid=>SECTIONS[sid].questions.map((_,j)=>r.answers[`${sid}-${j}`]||0));
+    const pcM = ['pc-a','pc-b','pc-c','pc-d','pc-e'].flatMap(sid=>SECTIONS[sid].questions.map((_,j)=>r.answers[`${sid}-${j}`]||0));
+    const avg = arr => (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(2);
+    const dt = new Date(r.timestamp).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const yearLabel = r.year==='2nd' ? '2nd Year' : r.year==='3rd' ? '3rd Year' : r.year;
+    html += `<tr><td>${i+1}</td><td>${r.name}</td><td>${yearLabel}</td><td>${dt}</td><td>${avg(ytM)}</td><td>${avg(aiM)}</td><td>${avg(pcM)}</td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  el.innerHTML = html;
+}
+
+async function renderOverallTab(responses) {
+  const el = document.getElementById('tabOverall');
+  if (!responses.length) { el.innerHTML='<div class="no-data">No responses yet.</div>'; return; }
+  el.innerHTML = '<div class="overall-interp"><h4>⏳ Generating AI-powered interpretation...</h4><p class="generating"><span class="spinner"></span>Analyzing responses and generating narrative interpretation...</p></div>';
+
+  const ytMean = sectionMean(responses,['yt-a','yt-b','yt-c']);
+  const aiMean = sectionMean(responses,['ai-a','ai-b','ai-c']);
+  const pcMean = sectionMean(responses,['pc-a','pc-b','pc-c','pc-d','pc-e']);
+  const n = responses.length;
+  const yr2 = responses.filter(r=>r.year==='2nd').length;
+  const yr3 = responses.filter(r=>r.year==='3rd').length;
+
+  // Build subsection means summary
+  const subsecSummary = Object.entries(SECTIONS).map(([sid, sec]) => {
+    const means = itemMeans(responses, sid);
+    const m = means.reduce((a,b)=>a+b,0)/means.length;
+    return `${sec.label} (Part ${sec.part}): Mean = ${m.toFixed(2)}`;
+  }).join('\n');
+
+  const prompt = `You are a research analyst writing an academic interpretation for a BSCpE (Bachelor of Science in Computer Engineering) survey study.
+
+Study Title: "Utilization of AI and YouTube Tutorials in Relation to Programming Competence of Students"
+Total respondents: ${n} (${yr2} Second Year BSCpE 2, ${yr3} Third Year BSCpE 3)
+
+Scale used:
+- Parts II & III (Utilization): 1=Never, 2=Rarely, 3=Sometimes, 4=Often, 5=Very Often
+- Part IV (Competence): 1=Very Low, 2=Low, 3=Average, 4=High, 5=Very High
+
+Summary of means:
+${subsecSummary}
+
+Overall means:
+- YouTube Tutorial Utilization: ${ytMean.toFixed(2)} (${getMeanLabel(ytMean,'YT')[0]})
+- AI Tool Utilization: ${aiMean.toFixed(2)} (${getMeanLabel(aiMean,'AI')[0]})
+- Programming Competence: ${pcMean.toFixed(2)} (${getMeanLabel(pcMean,'PC')[0]})
+
+Write a comprehensive narrative interpretation (3–4 paragraphs) for a research paper. Cover: (1) overall YouTube utilization pattern and what it implies about students' self-directed learning habits, (2) AI tool utilization pattern and what it suggests about reliance on AI, (3) programming competence levels and how they compare against the utilization patterns, (4) a brief synthesis relating utilization to competence and potential implications for teaching. Use formal academic language. Do not use bullet points.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c=>c.text||'').join('') || 'Unable to generate interpretation.';
+    el.innerHTML = `<div class="overall-interp">
+      <h4>📝 Overall Research Interpretation</h4>
+      <p>${text.replace(/\n\n/g,'</p><p style="margin-top:12px">').replace(/\n/g,' ')}</p>
+      <p style="margin-top:14px;font-size:11px;color:var(--muted);font-style:italic">Generated by AI · Based on ${n} response${n!==1?'s':''} · ${new Date().toLocaleString()}</p>
+    </div>`;
+  } catch(e) {
+    el.innerHTML = `<div class="overall-interp"><h4>Overall Summary</h4>
+      <p>Based on ${n} respondents, the overall weighted means are: YouTube Utilization = ${ytMean.toFixed(2)} (${getMeanLabel(ytMean,'YT')[0]}), AI Tool Utilization = ${aiMean.toFixed(2)} (${getMeanLabel(aiMean,'AI')[0]}), and Programming Competence = ${pcMean.toFixed(2)} (${getMeanLabel(pcMean,'PC')[0]}). These results suggest ${ytMean>=3?'moderate to high':'low'} reliance on YouTube and ${aiMean>=3?'moderate to frequent':'limited'} use of AI tools, with programming competence rated as ${getMeanLabel(pcMean,'PC')[0].toLowerCase()}.</p>
+    </div>`;
+  }
+}
+
+async function renderDashboard() {
+  const responses = await loadResponses();
+  renderStatGrid(responses);
+  renderSectionBars(responses, ['yt-a','yt-b','yt-c'], 'tabYT', 'YT');
+  renderSectionBars(responses, ['ai-a','ai-b','ai-c'], 'tabAI', 'AI');
+  renderSectionBars(responses, ['pc-a','pc-b','pc-c','pc-d','pc-e'], 'tabPC', 'PC');
+  renderRespondentsTab(responses);
+  renderOverallTab(responses);
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+renderSurvey();
+</script>
+</body>
+</html>
